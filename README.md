@@ -1,79 +1,50 @@
 # VisionOS Animated Plug Card
 
-Eine eigenständige Home Assistant Lovelace-Custom-Card im VisionOS-/Liquid-Glass-Stil. Die Karte zeigt den Status einer schaltbaren Steckdose, die aktuelle Leistungsaufnahme und eine animierten, leuchtenden Netzstecker mit sichtbarem Energiefluss.
+Custom Lovelace card for Home Assistant with a floating realistic animated plug, flowing energy effect, power reading and switch control.
 
-## Vorschau
+## Installation with HACS
 
-- Dunkle, transparente Glasoberfläche
-- Schwebender, animierter Netzstecker mit leuchtendem Energiefluss
-- Dezenter Lichtschein, Glasreflexe und Zustandsanimation
-- Anzeige des Schaltzustands (EIN/AUS)
-- Aktuelle Leistung mit Einheit aus dem Leistungssensor
-- Integrierter Schalter über Home Assistant `switch.turn_on` / `switch.turn_off`
-- Berücksichtigt `prefers-reduced-motion`
+1. Add this repository in HACS as a custom repository (category: Dashboard).
+2. Install **VisionOS Animated Plug Card**.
+3. Add the card to a dashboard.
 
-## Voraussetzungen
-
-- Home Assistant mit Lovelace-Dashboards
-- Eine `switch`-Entität
-- Ein Leistungssensor, z. B. in Watt
-
-## Installation über HACS
-
-1. Öffne **HACS → ⋮ → Benutzerdefinierte Repositories**.
-2. Füge die URL dieses GitHub-Repositories hinzu.
-3. Wähle als Kategorie **Dashboard**.
-4. Installiere **VisionOS Animated Plug Card**.
-5. Lade die Home-Assistant-Oberfläche neu.
-
-Falls HACS die Karte nicht automatisch als Ressource registriert, füge unter **Einstellungen → Dashboards → Ressourcen** Folgendes hinzu:
-
-- URL: `/hacsfiles/visionos-animated-plug-card/visionos-animated-plug-card.js`
-- Ressourcentyp: **JavaScript-Modul**
-
-## Manuelle Installation
-
-1. Kopiere `visionos-animated-plug-card.js` nach `/config/www/`.
-2. Füge unter **Einstellungen → Dashboards → Ressourcen** eine Ressource hinzu:
-   - URL: `/local/visionos-animated-plug-card.js`
-   - Ressourcentyp: **JavaScript-Modul**
-3. Lade das Dashboard neu (gegebenenfalls Browser-Cache mit `Cmd + Shift + R` bzw. `Ctrl + F5` leeren).
-
-## Konfiguration
+## Configuration
 
 ```yaml
 type: custom:visionos-animated-plug-card
 name: Kühlschrank Küche
 switch_entity: switch.stecker_kuhlschrank_kuche
 power_entity: sensor.stecker_kuhlschrank_kuche_power
+size: standard
 ```
 
-### Optionen
+The visual editor configures the name, switch, power sensor and visual size (compact, standard, large).
 
-| Option | Erforderlich | Beschreibung |
+## Adjust card dimensions in the dashboard Layout page
+
+The card no longer uses fixed pixel `width` or `height` settings. It exposes native Home Assistant grid sizing through `getGridOptions()`. In a **Sections** dashboard, open the dashboard in edit mode, select the card, and use the **Layout** controls to adjust its grid columns (width) and rows (height). The card fills the available grid area.
+
+The `size` option controls the internal visual scale of the plug and content; it is separate from the card's grid footprint.
+
+Example YAML for Sections dashboards (grid dimensions are in grid units, not pixels):
+
+```yaml
+grid_options:
+  columns: 6
+  rows: 3
+```
+
+The available layout controls depend on the dashboard view type. Native grid sizing is provided by Home Assistant Sections view; other view types may control card width through their own layout.
+
+## Options
+
+| Option | Required | Description |
 |---|---:|---|
-| `switch_entity` | Ja | Entity-ID der schaltbaren Steckdose (`switch.*`) |
-| `power_entity` | Ja | Entity-ID des Leistungssensors |
-| `name` | Nein | Angezeigter Name; Standard: `Kühlschrank Küche` |
+| `switch_entity` | yes | Switch entity to control |
+| `power_entity` | yes | Power sensor entity |
+| `name` | no | Display name |
+| `size` | no | Internal visual scale: `compact`, `standard`, `large` |
 
-## Entwicklung
+## License
 
-Die Karte ist als einzelne JavaScript-Datei umgesetzt und verwendet die Home-Assistant-Frontend-API. Es ist kein Build-Schritt erforderlich.
-
-## Versionshinweise
-
-### 1.1.0
-- Orbital-Kugel durch animierten Netzstecker ersetzt
-- Bewegter Energiefluss entlang des Kabels
-- Bestehende Entitäten und Schaltfunktion beibehalten
-
-### 1.0.0
-- Erste öffentliche Version
-- VisionOS-/Liquid-Glass-Oberfläche
-- Animierte Orbital-Kugel
-- Anzeige von Schaltzustand und Leistung
-- Integrierte Ein-/Ausschaltfunktion
-
-## Hinweise
-
-Dies ist ein Community-Projekt und kein offizielles Home-Assistant-Produkt. Vor dem produktiven Einsatz bitte in einem eigenen Dashboard testen.
+MIT
