@@ -1,11 +1,12 @@
-# VisionOS Orbital Plug Card
+# VisionOS Animated Plug Card
 
-Eine eigenständige Home Assistant Lovelace-Custom-Card im VisionOS-/Liquid-Glass-Stil. Die Karte zeigt den Status einer schaltbaren Steckdose, die aktuelle Leistungsaufnahme und eine animierte Energie-Kugel mit umlaufenden Orbitalringen.
+Eine eigenständige Home Assistant Lovelace-Custom-Card im VisionOS-/Liquid-Glass-Stil. Die Karte zeigt den Status einer schaltbaren Steckdose, die aktuelle Leistungsaufnahme und eine animierten, leuchtenden Netzstecker mit sichtbarem Energiefluss.
 
 ## Vorschau
 
 - Dunkle, transparente Glasoberfläche
-- Animierte Orbitalringe und leuchtender Kern
+- Schwebender, animierter Netzstecker mit leuchtendem Energiefluss
+- Dezenter Lichtschein, Glasreflexe und Zustandsanimation
 - Anzeige des Schaltzustands (EIN/AUS)
 - Aktuelle Leistung mit Einheit aus dem Leistungssensor
 - Integrierter Schalter über Home Assistant `switch.turn_on` / `switch.turn_off`
@@ -22,26 +23,26 @@ Eine eigenständige Home Assistant Lovelace-Custom-Card im VisionOS-/Liquid-Glas
 1. Öffne **HACS → ⋮ → Benutzerdefinierte Repositories**.
 2. Füge die URL dieses GitHub-Repositories hinzu.
 3. Wähle als Kategorie **Dashboard**.
-4. Installiere **VisionOS Orbital Plug Card**.
+4. Installiere **VisionOS Animated Plug Card**.
 5. Lade die Home-Assistant-Oberfläche neu.
 
 Falls HACS die Karte nicht automatisch als Ressource registriert, füge unter **Einstellungen → Dashboards → Ressourcen** Folgendes hinzu:
 
-- URL: `/hacsfiles/visionos-orbital-plug-card/visionos-orbital-plug-card.js`
+- URL: `/hacsfiles/visionos-animated-plug-card/visionos-animated-plug-card.js`
 - Ressourcentyp: **JavaScript-Modul**
 
 ## Manuelle Installation
 
-1. Kopiere `visionos-orbital-plug-card.js` nach `/config/www/`.
+1. Kopiere `visionos-animated-plug-card.js` nach `/config/www/`.
 2. Füge unter **Einstellungen → Dashboards → Ressourcen** eine Ressource hinzu:
-   - URL: `/local/visionos-orbital-plug-card.js`
+   - URL: `/local/visionos-animated-plug-card.js`
    - Ressourcentyp: **JavaScript-Modul**
 3. Lade das Dashboard neu (gegebenenfalls Browser-Cache mit `Cmd + Shift + R` bzw. `Ctrl + F5` leeren).
 
 ## Konfiguration
 
 ```yaml
-type: custom:visionos-orbital-plug-card
+type: custom:visionos-animated-plug-card
 name: Kühlschrank Küche
 switch_entity: switch.stecker_kuhlschrank_kuche
 power_entity: sensor.stecker_kuhlschrank_kuche_power
@@ -60,6 +61,11 @@ power_entity: sensor.stecker_kuhlschrank_kuche_power
 Die Karte ist als einzelne JavaScript-Datei umgesetzt und verwendet die Home-Assistant-Frontend-API. Es ist kein Build-Schritt erforderlich.
 
 ## Versionshinweise
+
+### 1.1.0
+- Orbital-Kugel durch animierten Netzstecker ersetzt
+- Bewegter Energiefluss entlang des Kabels
+- Bestehende Entitäten und Schaltfunktion beibehalten
 
 ### 1.0.0
 - Erste öffentliche Version

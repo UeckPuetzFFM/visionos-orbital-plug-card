@@ -1,5 +1,6 @@
 {
-  "name": "VisionOS Orbital Plug Card",
-  "filename": "visionos-orbital-plug-card.js",
-  "render_readme": true
+  "name": "VisionOS Animated Plug Card",
+  "render_readme": true,
+  "filename": "visionos-animated-plug-card.js",
+  "hide_default_branch": true
 }
