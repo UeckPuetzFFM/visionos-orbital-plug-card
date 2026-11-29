@@ -2,5 +2,6 @@
   "name": "VisionOS Animated Plug Card",
   "render_readme": true,
   "filename": "visionos-animated-plug-card.js",
-  "hide_default_branch": true
+  "hide_default_branch": true,
+  "version": "2.0.0"
 }
