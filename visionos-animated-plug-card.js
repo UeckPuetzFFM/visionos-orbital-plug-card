@@ -106,7 +106,7 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
         button:active { transform:scale(.96); }
         @keyframes plugFloat { 0%,100% { transform:translateY(1px) scale(1); } 50% { transform:translateY(-4px) scale(1.012); } }
         @keyframes energyPulse { 0%,100% { transform:translateX(-12px); opacity:.25; } 50% { transform:translateX(12px); opacity:.9; } }
-        @media (prefers-reduced-motion: reduce) { .plug-art,.energy-sheen { animation:none; } }
+        @media (prefers-reduced-motion: reduce) { .plug-svg,.energy-flow { animation:none; } }
       </style>
       <ha-card class="card">
         <div class="top">
@@ -116,7 +116,7 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
         </div>
         <div class="main" aria-hidden="true"><div class="plug-stage">
           <div class="plug-halo"></div>
-          <img class="plug-art" src="/hacsfiles/visionos-animated-plug-card/sonoff-s60zbtpf-3d.png" alt="Sonoff S60ZBTPF Smart Plug" />
+          <img class="plug-art" src="${this._escape(new URL('./sonoff-s60zbtpf-3d.png', import.meta.url).href)}" alt="Sonoff S60ZBTPF Smart Plug" />
           <div class="energy-sheen"></div>
         </div></div>
         <div class="bottom">

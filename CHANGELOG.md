@@ -1,3 +1,7 @@
+## 2.0.1
+- Behebt den Bildpfad: Die PNG-Datei wird relativ zur geladenen JavaScript-Datei aufgelöst, statt einen fest codierten `/hacsfiles/...`-Pfad zu verwenden.
+- Bilddatei und JavaScript müssen weiterhin im selben Verzeichnis liegen.
+
 # Changelog
 
 ## 2.0.0
