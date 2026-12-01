@@ -64,14 +64,14 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
       ? `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(numericPower)} ${power?.attributes?.unit_of_measurement || 'W'}`
       : '– W';
     const name = this._config.name || 'Steckdose';
-    const artWidth = this._config.size === 'compact' ? 210 : this._config.size === 'large' ? 330 : 270;
+    const artWidth = this._config.size === 'compact' ? 145 : this._config.size === 'large' ? 205 : 170;
 
     this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; width:100%; min-width:0; color:#f7f7f7; }
         * { box-sizing:border-box; }
         .card {
-          position:relative; width:100%; overflow:hidden; border-radius:28px; padding:15px 16px 14px;
+          position:relative; width:100%; overflow:hidden; border-radius:22px; padding:10px 12px 10px;
           background:linear-gradient(145deg,rgba(49,48,48,.84),rgba(22,22,24,.88));
           border:1px solid rgba(255,255,255,.19);
           box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18);
@@ -79,19 +79,19 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
         }
         .top { display:flex; align-items:center; gap:12px; min-width:0; }
         .identity { flex:1; min-width:0; }
-        .name { font-size:18px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .state { display:flex; align-items:center; gap:8px; margin-top:6px; color:${on ? '#78e5a5' : '#b8bec7'}; font-size:13px; letter-spacing:.12em; font-weight:650; }
+        .name { font-size:15px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .state { display:flex; align-items:center; gap:8px; margin-top:4px; color:${on ? '#78e5a5' : '#b8bec7'}; font-size:11px; letter-spacing:.12em; font-weight:650; }
         .dot { width:10px; height:10px; border-radius:50%; background:${on ? '#62d995' : '#89919b'}; box-shadow:${on ? '0 0 12px rgba(73,235,139,.65)' : 'none'}; }
-        .power { flex:none; font-size:22px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
-        .visual { display:grid; place-items:center; width:100%; min-height:${artWidth + 4}px; padding:2px 0; }
-        .plug-art { display:block; width:min(100%,${artWidth}px); height:auto; max-height:${artWidth + 20}px; object-fit:contain; background:transparent; filter:drop-shadow(0 10px 18px rgba(0,0,0,.24)); animation:float 5s ease-in-out infinite; }
-        .bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .power { flex:none; font-size:18px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+        .visual { display:grid; place-items:center; width:100%; min-height:${artWidth + 2}px; padding:0; }
+        .plug-art { display:block; width:min(100%,${artWidth}px); height:auto; max-height:${artWidth + 8}px; object-fit:contain; background:transparent; filter:drop-shadow(0 10px 18px rgba(0,0,0,.24)); animation:float 5s ease-in-out infinite; }
+        .bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:-2px; }
         .reading { min-width:0; }
-        .reading-label { color:rgba(255,255,255,.72); font-size:13px; }
-        .reading-value { margin-top:2px; font-size:28px; line-height:1.1; font-weight:750; font-variant-numeric:tabular-nums; }
+        .reading-label { color:rgba(255,255,255,.72); font-size:11px; }
+        .reading-value { margin-top:1px; font-size:22px; line-height:1.1; font-weight:750; font-variant-numeric:tabular-nums; }
         .toggle {
-          flex:none; min-width:96px; padding:12px 20px; border:1px solid ${on ? 'rgba(116,231,157,.55)' : 'rgba(255,255,255,.22)'};
-          border-radius:999px; color:#fff; font:700 15px inherit; cursor:pointer;
+          flex:none; min-width:76px; padding:9px 15px; border:1px solid ${on ? 'rgba(116,231,157,.55)' : 'rgba(255,255,255,.22)'};
+          border-radius:999px; color:#fff; font:700 13px inherit; cursor:pointer;
           background:${on ? 'linear-gradient(145deg,rgba(68,151,87,.62),rgba(44,103,61,.58))' : 'rgba(255,255,255,.10)'};
           box-shadow:${on ? '0 0 18px rgba(67,207,118,.18),inset 0 1px 0 rgba(255,255,255,.2)' : 'inset 0 1px 0 rgba(255,255,255,.12)'};
         }
@@ -133,6 +133,7 @@ class VisionOSAnimatedPlugCardEditor extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this._config = {};
+    this._form = null;
   }
 
   setConfig(config) {
@@ -142,33 +143,48 @@ class VisionOSAnimatedPlugCardEditor extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    this._render();
+    // Do not recreate ha-form on every Home Assistant state update.
+    // Rebuilding it closes an open entity dropdown before the user can select.
+    if (this._form) this._form.hass = hass;
+    else this._render();
   }
 
   _render() {
     if (!this._hass) return;
-    this.shadowRoot.innerHTML = `<style>ha-form { display:block; }</style><ha-form></ha-form>`;
-    const form = this.shadowRoot.querySelector('ha-form');
-    form.hass = this._hass;
-    form.data = this._config;
-    form.schema = [
-      { name: 'name', selector: { text: {} } },
-      { name: 'switch_entity', required: true, selector: { entity: { domain: 'switch' } } },
-      { name: 'power_entity', required: true, selector: { entity: { domain: 'sensor' } } },
-      { name: 'size', selector: { select: { options: [
-        { label: 'Kompakt', value: 'compact' },
-        { label: 'Standard', value: 'standard' },
-        { label: 'Groß', value: 'large' },
-      ], mode: 'dropdown' } } },
-    ];
-    form.computeLabel = (schema) => ({ name: 'Name', switch_entity: 'Schalter-Entität', power_entity: 'Leistungs-Sensor', size: 'Darstellungsgröße' })[schema.name] || schema.name;
-    form.addEventListener('value-changed', (ev) => {
-      ev.stopPropagation();
-      this._config = { ...this._config, ...ev.detail.value };
-      this.dispatchEvent(new CustomEvent('config-changed', {
-        detail: { config: this._config }, bubbles: true, composed: true,
-      }));
-    });
+    if (!this._form) {
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host { display:block; }
+          ha-form { display:block; }
+        </style>
+        <ha-form></ha-form>`;
+      this._form = this.shadowRoot.querySelector('ha-form');
+      this._form.schema = [
+        { name: 'name', selector: { text: {} } },
+        { name: 'switch_entity', required: true, selector: { entity: { domain: 'switch' } } },
+        { name: 'power_entity', required: true, selector: { entity: { domain: 'sensor' } } },
+        { name: 'size', selector: { select: { options: [
+          { label: 'Kompakt', value: 'compact' },
+          { label: 'Standard', value: 'standard' },
+          { label: 'Groß', value: 'large' },
+        ], mode: 'dropdown' } } },
+      ];
+      this._form.computeLabel = (schema) => ({
+        name: 'Name',
+        switch_entity: 'Schalter-Entität',
+        power_entity: 'Leistungs-Sensor',
+        size: 'Darstellungsgröße'
+      })[schema.name] || schema.name;
+      this._form.addEventListener('value-changed', (ev) => {
+        ev.stopPropagation();
+        this._config = { ...this._config, ...ev.detail.value };
+        this.dispatchEvent(new CustomEvent('config-changed', {
+          detail: { config: this._config }, bubbles: true, composed: true,
+        }));
+      });
+    }
+    this._form.hass = this._hass;
+    this._form.data = { ...this._config };
   }
 }
 
