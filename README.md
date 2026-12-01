@@ -26,6 +26,11 @@ size: standard
 
 Größen: `compact`, `standard`, `large`.
 
+## Version 2.0.4
+
+- Minimalistische Darstellung mit ausschließlich 3D-Stecker und grünem Orbitalring.
+- Name, Status, Watt-Anzeige und Schaltfläche sind ausgeblendet; bestehende Entitätskonfiguration bleibt kompatibel.
+
 ## Version 2.0.3
 
 - HACS-Paketstruktur auf das tatsächliche Repository `visionos-orbital-plug-card` abgestimmt.

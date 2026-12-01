@@ -61,72 +61,52 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
     const powerText = rawPower !== undefined && rawPower !== 'unavailable' && rawPower !== 'unknown' && Number.isFinite(numericPower)
       ? `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(numericPower)} ${power?.attributes?.unit_of_measurement || 'W'}`
       : '– W';
-    const name = this._config.name || sw?.attributes?.friendly_name || 'Steckdose';
-    const dimensions = { compact: { height: 148, main: 68, plugW: 112, plugH: 72, padding: 14 }, standard: { height: 184, main: 105, plugW: 150, plugH: 100, padding: 19 }, large: { height: 230, main: 142, plugW: 184, plugH: 132, padding: 23 } };
-    const dim = dimensions[this._config.size] || dimensions.standard;
-    const cardHeight = dim.height;
+    // Minimal Orbital presentation: keep the live switch state and service logic,
+    // but render only the 3D plug and its green orbital halo.
+    const dimensions = { compact: 190, standard: 250, large: 310 };
+    const plugSize = dimensions[this._config.size] || dimensions.standard;
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display:block; width:100%; min-width:0; } 
+        :host { display:block; width:100%; min-width:0; }
         * { box-sizing:border-box; }
-        .card {
-          position:relative; isolation:isolate; overflow:hidden;
-          min-height:${cardHeight}px; padding:${dim.padding}px 20px ${Math.max(12, dim.padding - 2)}px;
-          border-radius:28px; color:var(--primary-text-color, #f5f7fb);
-          background:
-            radial-gradient(ellipse at 24% 48%, rgba(37,156,255,.17), transparent 43%),
-            linear-gradient(145deg, rgba(255,255,255,.145), rgba(255,255,255,.045));
-          border:1px solid rgba(255,255,255,.19);
-          box-shadow:0 12px 32px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.2);
-          -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%);
-          font-family:var(--primary-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+        .orbital {
+          position:relative; width:100%; min-height:${plugSize + 26}px;
+          display:grid; place-items:center; overflow:visible;
+          background:transparent; border:0; box-shadow:none; padding:8px 0;
         }
-        .card:before { content:""; position:absolute; inset:-45% auto auto -18%; width:72%; height:150%;
-          background:radial-gradient(ellipse, rgba(65,174,255,.12), transparent 66%); z-index:-1; pointer-events:none; }
-        .top { display:flex; align-items:center; gap:12px; position:relative; z-index:2; }
-        .icon { width:43px; height:43px; display:grid; place-items:center; border-radius:15px;
-          color:${on ? '#75caff' : '#a6afbd'}; background:rgba(255,255,255,.085);
-          border:1px solid rgba(255,255,255,.12); }
-        ha-icon { --mdc-icon-size:24px; }
-        .titles { min-width:0; flex:1; }
-        .name { font-size:15px; font-weight:650; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .status { margin-top:4px; font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:${on ? '#79d99a' : 'var(--secondary-text-color, #a5adba)'}; }
-        .power { font-size:13px; font-weight:650; font-variant-numeric:tabular-nums; color:var(--primary-text-color,#fff); }
-        .main { height:${dim.main}px; display:flex; align-items:center; justify-content:center; position:relative; margin-top:2px; }
-        .plug-stage { width:100%; height:${dim.plugH}px; position:relative; display:grid; place-items:center; overflow:visible; }
-        .plug-halo { position:absolute; width:70%; height:80%; border-radius:50%; background:radial-gradient(ellipse, rgba(55,210,125,.30), rgba(55,210,125,.07) 48%, transparent 72%); filter:blur(12px); opacity:${on ? '1' : '.12'}; transition:opacity .45s ease; }
-        .plug-art { width:min(100%, ${Math.round(dim.plugW * 1.65)}px); height:100%; object-fit:contain; position:relative; z-index:1; filter:${on ? 'drop-shadow(0 0 12px rgba(69,220,145,.22))' : 'grayscale(.72) brightness(.72) drop-shadow(0 0 4px rgba(140,155,170,.12))'}; transition:filter .45s ease, transform .45s ease; animation:${on ? 'plugFloat 4.8s ease-in-out infinite' : 'none'}; }
-        .energy-sheen { position:absolute; z-index:2; width:52%; height:3px; border-radius:50%; left:24%; top:53%; pointer-events:none; opacity:${on ? '.75' : '0'}; background:linear-gradient(90deg, transparent, rgba(126,255,190,.9), transparent); filter:blur(2px); animation:energyPulse 2.2s ease-in-out infinite; transition:opacity .4s ease; }
-        .plug-stage:after { content:""; position:absolute; bottom:0; width:45%; height:8px; border-radius:50%; background:rgba(0,0,0,.32); filter:blur(7px); }
-        .bottom { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; position:relative; z-index:2; }
-        .caption { color:var(--secondary-text-color,#aab3c0); font-size:11px; letter-spacing:.25px; margin-bottom:4px; }
-        .value { font-size:${this._config.size === 'compact' ? 21 : this._config.size === 'large' ? 29 : 24}px; line-height:1; font-weight:680; letter-spacing:-.7px; font-variant-numeric:tabular-nums; }
-        button { border:1px solid rgba(255,255,255,.18); color:#fff; cursor:pointer; border-radius:999px; padding:9px 15px;
-          min-width:86px; background:${on ? 'linear-gradient(135deg,rgba(52,199,89,.3),rgba(52,199,89,.12))' : 'rgba(255,255,255,.08)'};
-          box-shadow:inset 0 1px 0 rgba(255,255,255,.16); font:600 12px inherit; transition:transform .15s ease, background .2s ease; }
-        button:active { transform:scale(.96); }
-        @keyframes plugFloat { 0%,100% { transform:translateY(1px) scale(1); } 50% { transform:translateY(-4px) scale(1.012); } }
-        @keyframes energyPulse { 0%,100% { transform:translateX(-12px); opacity:.25; } 50% { transform:translateX(12px); opacity:.9; } }
-        @media (prefers-reduced-motion: reduce) { .plug-svg,.energy-flow { animation:none; } }
+        .ring {
+          position:absolute; width:min(76%, ${Math.round(plugSize * .78)}px);
+          aspect-ratio:1; border-radius:50%;
+          border:2px solid rgba(89,255,158,.78);
+          box-shadow:0 0 9px rgba(62,255,143,.78), 0 0 24px rgba(52,220,125,.52),
+            inset 0 0 14px rgba(52,220,125,.22);
+          opacity:${on ? '1' : '.72'};
+          animation:orbitPulse 3.2s ease-in-out infinite;
+          pointer-events:none;
+        }
+        .halo {
+          position:absolute; width:min(84%, ${Math.round(plugSize * .88)}px);
+          aspect-ratio:1; border-radius:50%;
+          background:radial-gradient(circle, rgba(56,224,130,.18) 0%, rgba(56,224,130,.07) 42%, transparent 70%);
+          filter:blur(12px); pointer-events:none;
+        }
+        .plug-art {
+          position:relative; z-index:1; display:block;
+          width:min(100%, ${plugSize}px); height:${plugSize}px;
+          object-fit:contain; background:transparent;
+          filter:drop-shadow(0 8px 18px rgba(0,0,0,.24));
+          animation:plugFloat 5s ease-in-out infinite;
+        }
+        @keyframes plugFloat { 0%,100% { transform:translateY(1px); } 50% { transform:translateY(-4px); } }
+        @keyframes orbitPulse { 0%,100% { transform:scale(.98); opacity:.72; } 50% { transform:scale(1.035); opacity:1; } }
+        @media (prefers-reduced-motion: reduce) { .plug-art,.ring { animation:none; } }
       </style>
-      <ha-card class="card">
-        <div class="top">
-          <div class="icon"><ha-icon icon="mdi:fridge"></ha-icon></div>
-          <div class="titles"><div class="name">${this._escape(name)}</div><div class="status">${on ? '● Aktiv' : '○ Ausgeschaltet'}</div></div>
-          <div class="power">${this._escape(powerText)}</div>
-        </div>
-        <div class="main" aria-hidden="true"><div class="plug-stage">
-          <div class="plug-halo"></div>
-          <img class="plug-art" src="${SONOFF_PLUG_IMAGE}" alt="Sonoff S60ZBTPF Smart Plug" />
-          <div class="energy-sheen"></div>
-        </div></div>
-        <div class="bottom">
-          <div><div class="caption">Aktuelle Leistungsaufnahme</div><div class="value">${this._escape(powerText)}</div></div>
-          <button type="button" aria-label="Steckdose ${on ? 'ausschalten' : 'einschalten'}">${on ? 'EIN' : 'AUS'}</button>
-        </div>
-      </ha-card>`;
-    this.shadowRoot.querySelector('button')?.addEventListener('click', () => this._toggle());
+      <div class="orbital" role="img" aria-label="Sonoff Smart Plug mit grünem Leuchtring">
+        <div class="halo"></div>
+        <div class="ring"></div>
+        <img class="plug-art" src="${SONOFF_PLUG_IMAGE}" alt="Sonoff S60ZBTPF Smart Plug" />
+      </div>`;
   }
 
   _escape(value) {
