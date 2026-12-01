@@ -107,7 +107,6 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
             <div class="name">${this._escape(name)}</div>
             <div class="state"><span class="dot"></span>${on ? 'AKTIV' : 'AUS'}</div>
           </div>
-          <div class="power">${this._escape(powerText)}</div>
         </div>
         <div class="visual"><img class="plug-art" src="${SONOFF_PLUG_IMAGE}" alt="Sonoff Smart Plug mit grünem Leuchtring" /></div>
         <div class="bottom">
