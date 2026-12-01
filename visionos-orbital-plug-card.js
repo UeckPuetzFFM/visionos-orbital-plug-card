@@ -72,11 +72,13 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
         * { box-sizing:border-box; }
         .card {
           position:relative; width:100%; overflow:hidden; border-radius:22px; padding:10px 12px 10px;
-          background:linear-gradient(145deg,rgba(49,48,48,.84),rgba(22,22,24,.88));
-          border:1px solid rgba(255,255,255,.19);
-          box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.18);
-          -webkit-backdrop-filter:blur(20px) saturate(145%); backdrop-filter:blur(20px) saturate(145%);
+          background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055) 48%,rgba(18,22,30,.30));
+          border:1px solid rgba(255,255,255,.27);
+          box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08);
+          -webkit-backdrop-filter:blur(26px) saturate(175%); backdrop-filter:blur(26px) saturate(175%);
         }
+        .card::before { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(125deg,rgba(255,255,255,.12),transparent 38%,rgba(255,255,255,.025) 72%,transparent); }
+        .card > * { position:relative; z-index:1; }
         .top { display:flex; align-items:center; gap:12px; min-width:0; }
         .identity { flex:1; min-width:0; }
         .name { font-size:15px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -110,7 +112,6 @@ class VisionOSAnimatedPlugCard extends HTMLElement {
         <div class="visual"><img class="plug-art" src="${SONOFF_PLUG_IMAGE}" alt="Sonoff Smart Plug mit grünem Leuchtring" /></div>
         <div class="bottom">
           <div class="reading">
-            <div class="reading-label">Aktuelle Leistungsaufnahme</div>
             <div class="reading-value">${this._escape(powerText)}</div>
           </div>
           <button class="toggle" type="button" aria-label="${on ? 'Stecker ausschalten' : 'Stecker einschalten'}">${on ? 'EIN' : 'AUS'}</button>
